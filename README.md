@@ -1,6 +1,13 @@
 # BBBC021 Project
 
-Computer vision baseline pipeline for BBBC021 using classical image processing.
+Code and results for "Compound mechanism-of-action classification from high-content fluorescence microscopy: a reproducible, leakage-controlled benchmark on BBBC021" (Nanda et al., *Frontiers in Pharmacology*, 2026, DOI: [10.3389/fphar.2026.1926843](https://doi.org/10.3389/fphar.2026.1926843)).
+
+The pipeline classifies drug mechanism of action (MoA) from BBBC021 fluorescence microscopy images. Two choices drive the benchmark:
+
+- **Compound-level train/test splits** — no compound appears in both splits, so no compound-specific signal leaks across the split.
+- **Per-channel feature extraction** — the three fluorescence channels are processed separately instead of collapsed to grayscale.
+
+Logistic Regression, Random Forest, a small CNN, and ResNet-18 (trained from scratch and ImageNet-pretrained) are compared across five random seeds, with bootstrap AUC tests, DeLong tests, calibration (ECE), batch-effect quantification, feature ablation, and per-compound leave-one-out validation.
 
 ## Project Structure
 
@@ -45,17 +52,14 @@ BBBC021_Project/
 `-- README.md
 ```
 
-## What This Baseline Does
+## What This Pipeline Does
 
 1. Download BBBC021 images + metadata.
-2. Build a simple Group A vs Group B split from metadata.
-3. Run spot detection (OpenCV thresholding + contour filtering).
-4. Compute per-image metrics:
-   - spot count
-   - average brightness
-   - total intensity
-   - area covered
-5. Save overlays, metric tables, and comparison plots.
+2. Build a compound-level train/validation/test split (no compound shared across splits).
+3. Extract per-channel image features (classical) and per-channel tensors (deep models).
+4. Train and compare Logistic Regression, Random Forest, a small CNN, and ResNet-18 (scratch + ImageNet-pretrained) across five seeds.
+5. Evaluate with macro/per-class ROC AUC, DeLong tests, bootstrap AUC tests, calibration (ECE), batch-effect quantification, feature ablation, nested cross-validation, and per-compound leave-one-out validation.
+6. Save figures, tables, and a results summary for the manuscript.
 
 ## Cloud-Only Workflow (GitHub + Colab/Kaggle)
 
@@ -181,8 +185,6 @@ This creates:
 - `results_summary/`
   - `deep_learning_metrics.json`
   - `model_comparison_final.csv`
-  - `manuscript_draft.md`
-  - `manuscript_mdpi_submission.md`
 
 ## Full-Dataset Advanced Analysis (1500+ Images)
 
@@ -214,3 +216,7 @@ Generated outputs include:
 - `results_summary/advanced_biological_validation.csv`
 - `results_summary/advanced_computational_cost.csv`
 - `results_summary/advanced_calibration_ece.csv`
+
+## Citation
+
+Nanda S, Kolliputi S, Kolliputi S, Narala VR, Kolliputi N. Compound mechanism-of-action classification from high-content fluorescence microscopy: a reproducible, leakage-controlled benchmark on BBBC021. *Front Pharmacol*. 2026;17. doi: [10.3389/fphar.2026.1926843](https://doi.org/10.3389/fphar.2026.1926843)
